@@ -1,0 +1,6 @@
+message="*Failed password*"
+
+| bin _time span=5m
+| stats count as event_count values(message) as message values(user) as user by _time source_ip
+
+| search event_count >= 10
