@@ -1,28 +1,39 @@
 
-title: SSH Brute Force Login Attempt Detection
-id: 8f3c2a91-7d64-4b21-9a53-sshbruteforce
+title: SSH Failed Password Login
+id: 7a2e9c41-6f38-4b1d-9d72-1c5a8f3e6b20
+name: ssh_failed_password
 status: experimental
-description: Detects repeated failed SSH login attempts from a single source IP address within a short time window.
+description: Detects an individual failed SSH password login.
 author: Nabilah Lawal
 date: 2026-12-16
 logsource:
     product: linux
     service: sshd
-    definition: SSH authentication logs
-
 detection:
     selection:
         message|contains: 'Failed password'
-    timeframe: 5m
-    condition: selection | count() by source_ip >= 10
-
+    condition: selection
 fields:
     - source_ip
     - message
     - user
-
 falsepositives:
-    - Users repeatedly entering incorrect passwords
-    - Automated systems using outdated credentials
-
+    - Users entering incorrect passwords
+level: low
+---
+title: SSH Brute Force Login Detection
+id: 9b3f1d52-8a74-4c20-ae61-2d6b9f4a7c31
+status: experimental
+description: Detects at least 10 failed SSH logins from one source IP within five minutes.
+author: Nabilah Lawal
+date: 2026-12-16
+correlation:
+    type: event_count
+    rules:
+        - ssh_failed_password
+    group-by:
+        - source_ip
+    timespan: 5m
+    condition:
+        gte: 10
 level: high
